@@ -45,6 +45,30 @@ $ sudo systemctl restart netbox netbox-rq
 
 This plugin requires no database migrations.
 
+### Content Security Policy (NetBox 4.8+)
+
+NetBox 4.8 adds the [`SECURE_CSP`](https://netboxlabs.com/docs/netbox/configuration/security/#secure_csp) and `SECURE_CSP_REPORT_ONLY` configuration parameters. Both default to empty, so no policy is sent and the plugin works without any changes.
+
+If you enable a policy, be aware that the label panel relies on:
+
+* inline `<script>` and `<style>` blocks, and an inline `onclick` handler on the print button
+* QR codes embedded as `data:image/png;base64,...` images
+
+A policy that forbids these will leave the QR code missing and/or the print button inoperative. Allow them for the relevant directives, for example:
+
+```python
+from django.utils.csp import CSP
+
+SECURE_CSP = {
+    'default-src': [CSP.SELF],
+    'script-src': [CSP.SELF, CSP.UNSAFE_INLINE],
+    'style-src': [CSP.SELF, CSP.UNSAFE_INLINE],
+    'img-src': [CSP.SELF, 'data:'],
+}
+```
+
+Do not add `CSP.NONCE` to `script-src` or `style-src` while using this plugin: when a nonce is present browsers ignore `'unsafe-inline'`, and the plugin's inline code carries no nonce, so it would be blocked. Trying the policy first with `SECURE_CSP_REPORT_ONLY` shows any violations without blocking anything.
+
 ## Documentation
 
 * [Introduction](docs/index.md) — what the plugin does and how labels are assembled

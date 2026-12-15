@@ -1,5 +1,16 @@
 # Change Log
 
+## v1.1.0
+
+### NetBox 4.8 Support
+
+This release targets NetBox 4.8. The supported range is declared as a minimum of 4.8.0 and a maximum of 4.8.99; see the [compatibility matrix](https://github.com/netbox-community/netbox-qrcode/blob/main/COMPATIBILITY.md) for earlier releases.
+
+### Documentation
+
+* Documented how the plugin interacts with the `SECURE_CSP` and `SECURE_CSP_REPORT_ONLY` parameters introduced in NetBox 4.8. Neither is set by default and the plugin needs no changes in that case. Where a policy is enabled, the label panel's inline scripts, inline styles and `data:` image URIs must be permitted, and `CSP.NONCE` must not be used for `script-src` or `style-src`. See the [installation guide](https://github.com/netbox-community/netbox-qrcode/blob/main/docs/installation.md).
+* Verified that the plugin is unaffected by the `TEMPLATE_RENDERING` parameter introduced in NetBox 4.8, including `restricted` mode: it renders its templates with Django's template engine, not NetBox's Jinja-based features.
+
 ## v1.0.0
 
 ### NetBox 4.7 Support

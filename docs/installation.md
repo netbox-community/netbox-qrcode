@@ -76,6 +76,33 @@ PLUGINS_CONFIG = {
 
 See the [configuration reference](configuration.md) for the full list of parameters, and the [label examples](label-examples.md) for designs you can copy.
 
+## Optional: Content Security Policy (NetBox 4.8+)
+
+NetBox 4.8 adds the [`SECURE_CSP`](https://netboxlabs.com/docs/netbox/configuration/security/#secure_csp) and `SECURE_CSP_REPORT_ONLY` configuration parameters. Both default to empty, so no policy is sent and the plugin works without any changes.
+
+If you enable a policy, be aware that the label panel relies on:
+
+* inline `<script>` and `<style>` blocks, and an inline `onclick` handler on the print button
+* QR codes embedded as `data:image/png;base64,...` images
+
+A policy that forbids these leaves the QR code missing and/or the print button inoperative. Allow them for the relevant directives, for example:
+
+```python
+from django.utils.csp import CSP
+
+SECURE_CSP = {
+    'default-src': [CSP.SELF],
+    'script-src': [CSP.SELF, CSP.UNSAFE_INLINE],
+    'style-src': [CSP.SELF, CSP.UNSAFE_INLINE],
+    'img-src': [CSP.SELF, 'data:'],
+}
+```
+
+!!! warning
+    Do not add `CSP.NONCE` to `script-src` or `style-src` while using this plugin. When a nonce is present, browsers ignore `'unsafe-inline'`, and the plugin's inline code carries no nonce, so it would be blocked.
+
+To find out what a policy would block before enforcing it, set it in `SECURE_CSP_REPORT_ONLY` first: the browser reports violations without blocking anything.
+
 ## Optional: netbox-inventory Support
 
 If [netbox-inventory](https://github.com/ArnesSI/netbox-inventory) is installed, QR code labels are also rendered on Asset detail views automatically. No additional configuration is required to enable this; the plugin detects netbox-inventory at startup and registers the Asset view only when it is present.
